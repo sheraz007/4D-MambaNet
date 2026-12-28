@@ -1,24 +1,26 @@
 #!/usr/bin/env bash
-# Download released checkpoints (GitHub Release v1.0) and verify SHA256.
-# Fill RELEASE_URL after Phase 4 publish.
+# Download the released checkpoints from the GitHub Releases v1.0 and v1.1 into checkpoints/ and verify the SHA256.
+# v1.0: 4D-MambaNet (VoD, TJ4DRadSet) and Radar M3-Net (repro.) on VoD
+# v1.1: Radar M3-Net (repro.) on TJ4DRadSet, Radar M3-Net without RCS and without a sequence mixer on VoD
+# Usage: bash tools/scripts/download_checkpoints.sh [v1.0|v1.1]     (default: both)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-RELEASE_URL="${RELEASE_URL:-}"
+BASE="${BASE_URL:-https://github.com/sheraz007/4D-MambaNet/releases/download}"
 OUT="${ROOT}/checkpoints"
 mkdir -p "${OUT}"
-if [[ -z "${RELEASE_URL}" ]]; then
-  echo "Set RELEASE_URL to the GitHub Release asset base URL, e.g.:"
-  echo "  export RELEASE_URL=https://github.com/sheraz007/4D-MambaNet/releases/download/v1.0"
-  echo "Then re-run this script."
-  exit 1
-fi
-# Asset names will match checkpoints.sha256
-while read -r hash name; do
-  [[ -z "${name:-}" ]] && continue
-  [[ "${hash}" =~ ^# ]] && continue
-  echo "Fetching ${name} ..."
-  curl -L --fail -o "${OUT}/${name}" "${RELEASE_URL}/${name}"
-done < "${ROOT}/checkpoints.sha256"
-echo "Verifying checksums..."
-(cd "${OUT}" && sha256sum -c "${ROOT}/checkpoints.sha256")
+for TAG in ${1:-v1.0 v1.1}; do
+  case "${TAG}" in
+    v1.0) LIST="${ROOT}/checkpoints.sha256" ;;
+    v1.1) LIST="${ROOT}/checkpoints_v1.1.sha256" ;;
+    *) echo "unknown release ${TAG} (use v1.0 or v1.1)"; exit 1 ;;
+  esac
+  while read -r hash name; do
+    [[ -z "${name:-}" ]] && continue
+    if [[ ! -f "${OUT}/${name}" ]]; then
+      echo "Fetching ${name} (${TAG}) ..."
+      curl -L --fail -o "${OUT}/${name}.part" "${BASE}/${TAG}/${name}" && mv "${OUT}/${name}.part" "${OUT}/${name}"
+    fi
+  done < "${LIST}"
+  (cd "${OUT}" && sha256sum -c "${LIST}")
+done
 echo "OK → ${OUT}"

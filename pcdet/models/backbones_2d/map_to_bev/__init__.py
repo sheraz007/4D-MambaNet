@@ -14,4 +14,5 @@ __all__ = {
     'PPVoxelFuse': PPVoxelFuse,
     'KDEPseudoHeightCompression': KDEPseudoHeightCompression,
     'RCSAwareBEVCompression': RCSAwareBEVCompression,
+    'RCSAwareBEVCompressionSparse': RCSAwareBEVCompressionSparse,
 }

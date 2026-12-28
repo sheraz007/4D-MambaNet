@@ -1,0 +1,5 @@
+# Table 3 / A3: Radar M3-Net without RCS in the point features (2x2 design).
+_BASE_CONFIG_: cfgs/vod/m3net_repro.yaml
+
+MODEL:
+    RCS_IN_INPUT: False

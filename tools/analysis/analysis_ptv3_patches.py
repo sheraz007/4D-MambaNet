@@ -26,7 +26,7 @@ Every number written to disk is computed in this process. The script does not
 read paper tables or fill in constants for the reported statistics.
 
 Run from myopenpcdet/:
-  python tools/rev1/analysis_ptv3_patches.py
+  python tools/analysis/analysis_ptv3_patches.py
 """
 
 import argparse
@@ -56,13 +56,13 @@ from pcdet.ops.roiaware_pool3d.roiaware_pool3d_utils import points_in_boxes_cpu
 from pcdet.utils import common_utils
 
 
-CFG_REL = 'tools/cfgs/vod_models/last_model/uni_ptv3_xcout.yaml'
-CKPT_REL = 'output/uni_ptv3_xcout_seed_sweep/seed_0/ckpt/checkpoint_epoch_78.pth'
+CFG_REL = 'tools/cfgs/vod/m3net_repro.yaml'
+CKPT_REL = 'checkpoints/vod_m3net_seed0_ep78_weights.pth'
 N_FRAMES = 300
 BATCH_SIZE = 1
 FRAME_SELECTION = '300 frames from numpy.linspace(0, len(dataset)-1, 300).round().astype(int)'
 
-OUT_DIR = ROOT / 'docs' / 'rev1'
+OUT_DIR = ROOT / 'output' / 'analysis'
 FIG_DIR = OUT_DIR / 'figs'
 CSV_PATH = OUT_DIR / 'fig4_new_stats.csv'
 MD_PATH = OUT_DIR / 'fig4_new_summary.md'
@@ -738,7 +738,7 @@ def write_summary(path, meta, rows_by_key):
         f"hooked xcout {fmt(meta['cmp_hook_fg'])}."
     )
     lines.append('')
-    lines.append('Plots: `docs/rev1/figs/`.')
+    lines.append('Plots: `output/analysis/figs/`.')
     path.write_text('\n'.join(lines) + '\n')
 
 
@@ -798,7 +798,7 @@ def main():
     if not ckpt_path.exists():
         raise FileNotFoundError(ckpt_path)
 
-    os.chdir(ROOT)
+    os.chdir(ROOT / 'tools')  # the configs use paths relative to tools/
     from easydict import EasyDict
     from pcdet.config import cfg_from_yaml_file
     from pcdet.config_ext import apply_yaml_ext

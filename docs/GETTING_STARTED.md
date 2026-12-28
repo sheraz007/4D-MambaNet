@@ -18,7 +18,6 @@ export MAMBANET4D_DATA=/path/to/datasets
 ## 3. Download checkpoints (optional)
 
 ```bash
-export RELEASE_URL=https://github.com/sheraz007/4D-MambaNet/releases/download/v1.0
 bash tools/scripts/download_checkpoints.sh
 ```
 

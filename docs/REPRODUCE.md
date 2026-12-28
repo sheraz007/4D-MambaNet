@@ -40,8 +40,12 @@ bash scripts/train_4seeds.sh cfgs/vod/ablation_scan/shuffle.yaml 0
 bash scripts/train_4seeds.sh cfgs/vod/ablation_scan/hilbert.yaml 0
 bash scripts/train_4seeds.sh cfgs/vod/ablation_scan/bidirectional.yaml 0
 bash scripts/train_4seeds.sh cfgs/vod/ablation_attention/global_attention.yaml 0
+bash scripts/train_4seeds.sh cfgs/vod/ablation_attention/local_ptv3_3stages.yaml 0   # the paper uses ten seeds (0-9)
 bash scripts/train_4seeds.sh cfgs/vod/ablation_placement/xcout.yaml 0
 bash scripts/train_4seeds.sh cfgs/vod/ablation_placement/xc4_xcout.yaml 0
+# Controls: no sequence mixer (Table 6), M3-Net without RCS (Table 3)
+bash scripts/train_4seeds.sh cfgs/vod/ablation_control/m3net_no_mixer.yaml 0
+bash scripts/train_4seeds.sh cfgs/vod/ablation_control/m3net_no_rcs_input.yaml 0
 # Table 7 ablation (RCS injection stage)
 bash scripts/train_4seeds.sh cfgs/vod/ablation_rcs_bev/4d_mambanet_bev_prior.yaml 0
 bash scripts/train_4seeds.sh cfgs/vod/ablation_rcs_bev/no_rcs_input_bev_prior.yaml 0
@@ -60,7 +64,7 @@ python test.py --cfg_file cfgs/vod/4d_mambanet.yaml \
   --ckpt ../checkpoints/vod_4d_mambanet_seed0_ep78_weights.pth
 ```
 
-Helper (defaults to batch size 1 — override as needed):
+Helper (batch size 8 by default; arguments: config, checkpoint, GPU, batch size):
 
 ```bash
 bash scripts/eval_checkpoint.sh cfgs/vod/4d_mambanet.yaml \
@@ -82,8 +86,11 @@ Expected numbers: [../results/expected_results.md](../results/expected_results.m
 | Script | Role |
 |---|---|
 | `tools/analysis/summarize_seeds.py` | best / final / last-5, mean±std, paired t-test |
-| `tools/analysis/compute_r40.py` | R40 from `result.pkl` |
-| `tools/analysis/ap_by_distance.py` | AP by forward distance |
-| `tools/analysis/eval_sparsity.py` | 25% / 50% point removal, shared mask, bs=1, R40 |
-| `tools/analysis/bench_fps.py` | FPS / memory |
-| `tools/analysis/bench_block_scaling.py` | Mamba / PTv3 / attention vs. #voxels |
+| `tools/analysis/paper_statistics.py` | all means, std, paired differences, 95% CIs, p-values, Holm's correction |
+| `tools/analysis/compute_r40.py` | R11 and R40, entire area and corridor, from `result.pkl` files (CPU) |
+| `tools/analysis/ap_by_distance.py` | AP by forward distance from `result.pkl` files, Table 11 (CPU) |
+| `tools/analysis/eval_sparsity.py` | 25% / 50% point removal, shared mask, bs=1, R40 (results: `results/additional_checks.csv`) |
+| `tools/analysis/bench_fps.py` | FPS / memory, Table 12 (needs an idle RTX 3090) |
+| `tools/analysis/bench_block_scaling.py` | Mamba / PTv3 / attention vs. number of voxels, Table 13 (needs an idle GPU) |
+
+The usage is described at the top of each script. The scripts read the released checkpoints from `checkpoints/` and write to `output/`. `tools/test.py` saves the predictions of a checkpoint as `result.pkl` in its output folder. `bench_fps_r3a.py` and `check_cfg_equivalence.py` were used during development and need training outputs that are not part of the release.

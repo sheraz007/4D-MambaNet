@@ -2,7 +2,7 @@
 """Microbench: one attention mixer vs one Mamba mixer (forward time + peak memory).
 
 Does not train. Run manually, e.g.:
-  python tools/rev1/bench_mixer.py
+  python tools/analysis/bench_mixer.py
 
 Reports d_model in {64, 128} and N in {2k, 8k, 16k, 32k} voxels (batch_size=1).
 OOM is caught and recorded; other errors abort that cell.

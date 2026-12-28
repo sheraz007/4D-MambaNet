@@ -24,14 +24,15 @@ Measurements (first 10% of frames are warm-up and are excluded from FPS):
       Synchronize per frame. No data loading in the timer.
 
 Outer repeats alternate model order:
-  repeat 1: 4D-MambaNet, MambaNet-B, M3-Net Repro
+  repeat 1: 4D-MambaNet, M3-Net Repro
   repeat 2: reverse
   repeat 3: original
 FPS for a repeat is measured_frames / elapsed_seconds.
 mean ± std uses the sample standard deviation (ddof=1) across the 3 repeats.
 
 Active parameters: parameters whose owning module fired a forward hook during
-one real (unpatched) eval forward. Counted once via parameters(recurse=False).
+one real (unpatched) eval forward. Counted once via parameters(recurse=False);
+for an executed Mamba module, the parameters of its submodules are included.
 """
 
 import csv
@@ -50,18 +51,13 @@ sys.path.insert(0, str(ROOT / 'tools'))
 MODELS = [
     {
         'name': '4D-MambaNet',
-        'cfg': 'tools/cfgs/vod_models/last_model/uni_ptv3_mamba_rcs.yaml',
-        'ckpt': 'output/mamba_rcs_s0/ckpt/checkpoint_epoch_74.pth',
-    },
-    {
-        'name': 'MambaNet-B',
-        'cfg': 'tools/cfgs/vod_models/last_model/uni_ptv3_mamba_only.yaml',
-        'ckpt': 'output/mamba_only_s0_gpu1/ckpt/checkpoint_epoch_78.pth',
+        'cfg': 'tools/cfgs/vod/4d_mambanet.yaml',
+        'ckpt': 'checkpoints/vod_4d_mambanet_seed0_ep78_weights.pth',
     },
     {
         'name': 'M3-Net Repro',
-        'cfg': 'tools/cfgs/vod_models/last_model/uni_ptv3_xcout.yaml',
-        'ckpt': 'output/uni_ptv3_xcout_seed_sweep/seed_0/ckpt/checkpoint_epoch_78.pth',
+        'cfg': 'tools/cfgs/vod/m3net_repro.yaml',
+        'ckpt': 'checkpoints/vod_m3net_seed0_ep78_weights.pth',
     },
 ]
 
@@ -69,7 +65,7 @@ REPEATS = 3
 WARMUP_FRAC = 0.10
 BATCH_SIZE = 1
 NUM_WORKERS = 4
-CSV_PATH = ROOT / 'docs' / 'rev1' / 'fps_table6.csv'
+CSV_PATH = ROOT / 'output' / 'analysis' / 'fps.csv'
 
 
 def pick_idle_3090():
@@ -189,7 +185,9 @@ def _count_active_params(model, batch):
     for mod in model.modules():
         if id(mod) not in called:
             continue
-        for p in mod.parameters(recurse=False):
+        # The fast CUDA path of Mamba reads the weights of its submodules directly, without
+        # calling them, so that their hooks do not fire: count all parameters of an executed Mamba.
+        for p in mod.parameters(recurse=type(mod).__name__ == 'Mamba'):
             if id(p) in seen:
                 continue
             seen.add(id(p))
@@ -317,6 +315,7 @@ def run_one(spec, logger):
     from easydict import EasyDict
     from pcdet.config import cfg_from_yaml_file
 
+    os.chdir(ROOT / 'tools')  # the configs use paths relative to tools/
     cfg_path = ROOT / spec['cfg']
     ckpt_path = ROOT / spec['ckpt']
     if not cfg_path.is_file():
@@ -591,7 +590,7 @@ def _launch_worker(model_index, gpu, repeat):
     cmd = [sys.executable, str(Path(__file__).resolve()), '--worker', str(model_index)]
     proc = subprocess.Popen(
         cmd,
-        cwd=str(ROOT),
+        cwd=str(ROOT / 'tools'),  # the configs use paths relative to tools/
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,

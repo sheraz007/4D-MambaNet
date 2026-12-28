@@ -1,0 +1,6 @@
+# Section 4.5.2: local PTv3 patch attention at the three MambaVoxelBlock stages.
+_BASE_CONFIG_: cfgs/vod/m3net_repro.yaml
+
+MODEL:
+    BACKBONE_3D:
+        attn_loc: ['xc3', 'xc4', 'xcout']

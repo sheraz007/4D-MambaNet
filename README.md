@@ -7,14 +7,16 @@
 
 **4D-MambaNet: Mamba State Space Models for Sparse 4D Radar 3D Object Detection**
 
-**News:** 2026-11: code, configs and checkpoints released.
+**News:**
+- v1.1: configurations and per-epoch results of the additional control experiments, and a script that recomputes the statistics of the paper. Two modules of the Table 7(b)-(d) ablations (RCS-aware BEV prior) are now registered, so that their configurations can be built. `results/released_code_check.csv` lists the re-evaluation of 60 further checkpoints (14 ablation models and the TJ4DRadSet baseline) with this code, and `results/additional_checks.csv` lists 64 further evaluations (one frame per sequence, point removal, final epoch). The analysis scripts (R40, distance, point removal, runtime) no longer depend on local paths. New checkpoints: the two controls (Radar M3-Net without RCS and without a sequence mixer) and the TJ4DRadSet baseline, four seeds each. The checkpoints of v1.0 are unchanged.
+- 2026-11 (v1.0): code, configs and checkpoints released.
 
 ## Highlights
-- **MambaVoxelBlock**: processes all non-empty voxels of a radar frame as one sequence with a selective state space model (Mamba), providing sequence-level context aggregation beyond fixed-size local patches at a cost linear in the number of voxels.
-- **RCS as a point feature**: we analyze where the radar cross-section (RCS) should enter the network; encoded as a point feature, it improves mAP by 1.5 in every seed.
-- **Radar-only state of the art on View-of-Delft**: 56.08 ± 0.19 mAP over four seeds, with gains over a same-protocol baseline in every seed; 34.60 ± 0.57 mAP_3D on TJ4DRadSet.
+- **MambaVoxelBlock**: processes all non-empty voxels as one sequence with a selective state space model (Mamba), providing sequence-level context aggregation beyond fixed-size local patches at a cost linear in the number of voxels.
+- **RCS as a point feature**: we analyze where the radar cross-section (RCS) should enter the network; encoded as a point feature, it improves mAP by 1.5 on average, with a gain in every seed.
+- **View-of-Delft**: 56.08 ± 0.19 mAP over four seeds, compared with 54.65 ± 0.88 for a same-protocol baseline, with a gain in every seed. **TJ4DRadSet**: 34.60 ± 0.57 mAP_3D, compared with 33.53 ± 0.41, at the best epoch; a second set of four runs reaches 34.15 ± 0.48. The gain is not significant without checkpoint selection.
 - **Efficient**: about 1.4× faster end to end than the baseline (10.36 FPS on an RTX 3090) with fewer parameters executed at inference.
-- **Reproducible**: configs for every experiment in the paper, checkpoints for all seeds, per-epoch logs and the statistical analysis scripts (paired t-tests over four seeds).
+- **Reproducible**: configs for every experiment in the paper, checkpoints of 4D-MambaNet (both datasets) and of the baselines and controls (Radar M3-Net repro. on both datasets, without RCS, without a sequence mixer) for all four seeds, per-epoch results and the statistical analysis scripts (paired t-tests over four seeds, 95% confidence intervals, Holm's correction).
 
 ## Verify our results in 15 minutes
 
@@ -26,10 +28,15 @@ python tools/analysis/summarize_seeds.py
 
 Expected: 4D-MambaNet **56.08 ± 0.19** (R11); vs. M3-Net repro **+1.43** (p=0.059), R40 **+1.55** (p=0.017).
 
+All means, standard deviations, paired differences, 95% confidence intervals and corrected p-values:
+
+```bash
+python tools/analysis/paper_statistics.py
+```
+
 2. Download and verify release weights:
 
 ```bash
-export RELEASE_URL=https://github.com/sheraz007/4D-MambaNet/releases/download/v1.0
 bash tools/scripts/download_checkpoints.sh && \
   (cd checkpoints && sha256sum -c ../checkpoints.sha256)
 ```
@@ -46,7 +53,7 @@ Expected R11 **56.226** (other seeds: 56.156 / 56.154 / 55.797).
 ![Architecture (Fig. 3)](docs/fig3.png)
 
 ## Method
-4D radar point clouds are sparse, noisy and unevenly distributed. In such scans, local patch attention has to group voxels over large regions, mixing different objects and background, and its attention becomes nearly uniform. 4D-MambaNet replaces patch attention in the sparse 3D backbone with MambaVoxelBlock, which processes the non-empty voxels of each frame as one sequence (Eq. F' = F + MambaSSM(LN(F)), applied at the stages x_c3, x_c4 and x_cout), and uses RCS as a point feature encoded jointly with the coordinates, velocities and time lag.
+4D radar point clouds are sparse, noisy and unevenly distributed. In such scans, the patch grouping of local attention, applied to the radar input, spans large regions and mixes different objects and background. 4D-MambaNet replaces patch attention in the sparse 3D backbone with MambaVoxelBlock, which processes the non-empty voxels as one sequence (Eq. F' = F + MambaSSM(LN(F)), applied at the stages x_c3, x_c4 and x_cout), and uses RCS as a point feature encoded jointly with the coordinates, velocities and time lag.
 
 
 
@@ -89,11 +96,11 @@ Runtime: **11.14 ± 0.26 FPS** (network) / **10.36 ± 0.44 FPS** (end-to-end) on
 | **4D-MambaNet (mean of 4 seeds)** | **42.72** | **49.22** | **76.31** | **56.08 ± 0.19** | **77.87** | **53.25** | **87.53** | **72.88 ± 1.20** |
 | **4D-MambaNet (best seed)** | **42.98** | **49.37** | **76.33** | **56.23** | **79.80** | **53.45** | **87.71** | **73.65** |
 
-AP in %; (C): driving corridor. Published results are taken from the respective papers (single runs); PillarNeXt as reported by RadarNeXt. Radar–camera fusion methods are listed in the paper (e.g., LXL: 56.31 mAP).
+AP in %; (C): driving corridor. Published results are taken from the respective papers; they are single runs and are not directly comparable with means over seeds; PillarNeXt as reported by RadarNeXt. Radar–camera fusion methods are listed in the paper (e.g., LXL: 56.31 mAP).
 
 **Note:** seed-to-seed variance on VoD is about **0.2–0.9 mAP (R11)**; always compare means over seeds 0–3.
 
-Note on the Radar M3-Net baseline: its PTv3 stage uses a random serialization order also at inference (shuffle_orders=True). Because R11 samples precision at only 11 recall points, repeated evaluations of the same checkpoint can change R11 noticeably for some seeds (in our re-evaluation by up to about 2 mAP). The paper reports the training-time evaluation (best epoch) for all models; a lower re-evaluated baseline only increases the gain. 4D-MambaNet does not use PTv3 and gives identical results in every evaluation.
+Note on the Radar M3-Net baseline: its PTv3 stage uses a random serialization order also at inference (shuffle_orders=True). Because R11 samples precision at only 11 recall points, repeated evaluations of the same checkpoint can change R11 noticeably for some seeds (in our re-evaluation by up to about 2 mAP). The paper reports the training-time evaluation (best epoch) for all models; a lower re-evaluated baseline increases the mean gain, but also changes its variance and p-value. 4D-MambaNet does not use PTv3 and gives identical results in every evaluation.
 
 ### Batch size 1 reference (same checkpoints)
 
@@ -128,7 +135,9 @@ Weights-only checkpoints (GitHub Release [v1.0](https://github.com/sheraz007/4D-
 | TJ4D 4D-MambaNet seed3 (ep58) | [download](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.0/tj4d_4d_mambanet_seed3_ep58_weights.pth) |
 | SHA256 sums | [checkpoints.sha256](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.0/checkpoints.sha256) |
 
-Or: `export RELEASE_URL=https://github.com/sheraz007/4D-MambaNet/releases/download/v1.0 && bash tools/scripts/download_checkpoints.sh`. Details: [`docs/MODEL_ZOO.md`](docs/MODEL_ZOO.md).
+Release [v1.1](https://github.com/sheraz007/4D-MambaNet/releases/tag/v1.1) adds Radar M3-Net (repro.) without RCS and without a sequence mixer on VoD, and Radar M3-Net (repro.) on TJ4DRadSet (seeds 0–3 each).
+
+All at once: `bash tools/scripts/download_checkpoints.sh`. Details: [`docs/MODEL_ZOO.md`](docs/MODEL_ZOO.md).
 
 ## Quick start
 
@@ -147,7 +156,7 @@ python test.py --cfg_file cfgs/vod/4d_mambanet.yaml \
 
 Expected VoD seed 0 epoch 78: **R11 ≈ 56.226**. See [`docs/REPRODUCE.md`](docs/REPRODUCE.md).
 
-Training follows the submitted implementation, in which the active voxels of all samples in a mini-batch form one Mamba sequence. Per-frame training is available (PER_FRAME_SEQUENCE=True); in the paper (Sec. 4.5.1) both settings gave statistically indistinguishable results.
+Training follows the submitted implementation, in which the active voxels of all samples in a mini-batch form one Mamba sequence. Per-frame training is available (PER_FRAME_SEQUENCE=True); no significant difference between the two settings was detected (Sec. 4.2 and 4.5.1 of the paper), which does not establish equivalence. We recommend the per-frame setting for new experiments.
 
 ## Acknowledgements
 

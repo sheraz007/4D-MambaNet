@@ -1,50 +1,52 @@
-"""R3-4 (sparsity levels): evaluate trained VoD checkpoints with a fraction of the radar points removed.
-Read-only: no repository file is modified, no training. Results are appended to ~/rev1_tmp/sparsity_results.csv.
+"""Evaluate the released VoD checkpoints with a fraction of the radar points removed (Section 4.6 of the paper).
+No training. Results are written to output/sparsity (or SPARSITY_OUT).
 
 The same points are removed for every model (random choice seeded by frame id and drop rate),
 so the comparison between models is paired. Points are removed from every point array of a sample
 (the current five-scan input and the previous inputs used by the temporal module) before voxelization.
 
-Usage (from tools/, GPU 1):
-  cd tools/
-  CUDA_VISIBLE_DEVICES=1 python tools/analysis/eval_sparsity.py --model B --seed 0 --drop 0
-  (sanity check: drop 0 must give about 56.2 entire-area mAP for B seed 0)
-  bash tools/scripts/run_sparsity.sh  # optional wrapper       # all models, seeds and drop rates
+Usage (batch size 1, as in the paper; the checkpoints are read from checkpoints/ or --ckpt_root):
+  CUDA_VISIBLE_DEVICES=0 python tools/analysis/eval_sparsity.py --model B --seed 0 --drop 0
+  (B: 4D-MambaNet, repro: Radar M3-Net; seeds 0-3; drop 0, 0.25 and 0.5. Check: B, seed 0, drop 0 gives R11 56.235)
+The paper reports R40. Compute it from the saved predictions:
+  python tools/analysis/compute_r40.py output/sparsity/sparsity_runs/B_s0_d0.25/det_annos.pkl
 """
 import os, sys, argparse, json, zlib, time, math
 import numpy as np, torch, yaml
 from easydict import EasyDict
-sys.path.insert(0, os.path.abspath('..'))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+sys.path.insert(0, ROOT)
 from pcdet.config import cfg
 from pcdet.datasets import build_dataloader
 from pcdet.models import build_network, load_data_to_gpu
 from pcdet.utils import common_utils
 
-# Paper main-table models (disconnected full RCS model excluded from the public zoo).
-# Checkpoints may live under CHECKPOINT_ROOT (default: checkpoints/) or OUTPUT_ROOT.
+# Released checkpoints (tools/scripts/download_checkpoints.sh); folder: CHECKPOINT_ROOT or --ckpt_root.
 RUNS = {
     'repro': ('cfgs/vod/m3net_repro.yaml',
-              ['m3net_repro/seed0/checkpoint_epoch_78.pth',
-               'm3net_repro/seed1/checkpoint_epoch_61.pth',
-               'm3net_repro/seed2/checkpoint_epoch_73.pth',
-               'm3net_repro/seed3/checkpoint_epoch_73.pth']),
+              ['vod_m3net_seed0_ep78_weights.pth',
+               'vod_m3net_seed1_ep61_weights.pth',
+               'vod_m3net_seed2_ep73_weights.pth',
+               'vod_m3net_seed3_ep73_weights.pth']),
     'B': ('cfgs/vod/4d_mambanet.yaml',
-          ['4d_mambanet/seed0/checkpoint_epoch_78.pth',
-           '4d_mambanet/seed1/checkpoint_epoch_79.pth',
-           '4d_mambanet/seed2/checkpoint_epoch_80.pth',
-           '4d_mambanet/seed3/checkpoint_epoch_71.pth']),
+          ['vod_4d_mambanet_seed0_ep78_weights.pth',
+           'vod_4d_mambanet_seed1_ep79_weights.pth',
+           'vod_4d_mambanet_seed2_ep80_weights.pth',
+           'vod_4d_mambanet_seed3_ep71_weights.pth']),
 }
-OUT = os.environ.get('SPARSITY_OUT', 'output/sparsity')
+OUT = os.path.abspath(os.environ.get('SPARSITY_OUT', os.path.join(ROOT, 'output/sparsity')))
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--model', choices=list(RUNS), required=True)
-ap.add_argument('--ckpt_root', default=os.environ.get('CHECKPOINT_ROOT', 'checkpoints'))
+ap.add_argument('--ckpt_root', default=os.environ.get('CHECKPOINT_ROOT', os.path.join(ROOT, 'checkpoints')))
 ap.add_argument('--seed', type=int, required=True)
 ap.add_argument('--drop', type=float, required=True, help='fraction of radar points removed, e.g. 0.25')
 ap.add_argument('--workers', type=int, default=4)
 ap.add_argument('--bs', type=int, default=1)
 ap.add_argument('--tag', default='')
 args = ap.parse_args()
+args.ckpt_root = os.path.abspath(args.ckpt_root)
+os.chdir(os.path.join(ROOT, 'tools'))  # the configs use paths relative to tools/
 
 # ---------------- config loading (same as make_fig_order.py: _BASE_CONFIG_ chain + !python/eval)
 def _py_eval(loader, node):
@@ -63,13 +65,10 @@ def _resolve(d):
         return {k: _resolve(v) for k, v in d.items()}
     return d
 CFG, CKPTS = RUNS[args.model]
-CFG = CFG if os.path.isabs(CFG) else os.path.join(os.path.dirname(__file__), '..', CFG)
 with open(CFG) as f:
     cfg.update(EasyDict(_resolve(yaml.safe_load(f))))
 cfg.TAG = os.path.splitext(os.path.basename(CFG))[0]; cfg.EXP_GROUP_PATH = 'vod_models/last_model'
 ckpt = os.path.join(args.ckpt_root, CKPTS[args.seed])
-if not os.path.exists(ckpt):
-    ckpt = os.path.join(os.environ.get('OUTPUT_ROOT', '../output'), CKPTS[args.seed])
 assert os.path.exists(ckpt), ckpt
 
 logger = common_utils.create_logger()

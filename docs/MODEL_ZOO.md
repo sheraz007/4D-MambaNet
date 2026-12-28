@@ -1,13 +1,12 @@
 # Model zoo
 
-Checkpoints are distributed via **GitHub Releases** (`v1.0`), not git.
+Checkpoints are distributed via **GitHub Releases** (`v1.0` and `v1.1`), not git. This command downloads all of them into `checkpoints/` and verifies them against `checkpoints.sha256` and `checkpoints_v1.1.sha256`:
 
 ```bash
-export RELEASE_URL=https://github.com/sheraz007/4D-MambaNet/releases/download/v1.0
 bash tools/scripts/download_checkpoints.sh
 ```
 
-Verify against `checkpoints.sha256` at the repo root. Release page: https://github.com/sheraz007/4D-MambaNet/releases/tag/v1.0
+Release pages: [v1.0](https://github.com/sheraz007/4D-MambaNet/releases/tag/v1.0), [v1.1](https://github.com/sheraz007/4D-MambaNet/releases/tag/v1.1)
 
 ## VoD — best epoch by R11 entire-area mAP (seeds 0–3, eval batch size 8)
 
@@ -22,7 +21,17 @@ Verify against `checkpoints.sha256` at the repo root. Release page: https://gith
 |---|---|---|---|---|---|
 | **4D-MambaNet** | [ep71](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.0/tj4d_4d_mambanet_seed0_ep71_weights.pth) | [ep74](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.0/tj4d_4d_mambanet_seed1_ep74_weights.pth) | [ep76](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.0/tj4d_4d_mambanet_seed2_ep76_weights.pth) | [ep58](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.0/tj4d_4d_mambanet_seed3_ep58_weights.pth) | **34.60 ± 0.57** / **39.63 ± 0.30** |
 
-## SHA256 (weights-only)
+## Release v1.1: controls and TJ4DRadSet baseline (best epoch, seeds 0–3, eval batch size 8)
+
+| Model | Config | Seed 0 | Seed 1 | Seed 2 | Seed 3 | Mean |
+|---|---|---|---|---|---|---|
+| Radar M3-Net (repro.) w/o RCS, VoD | `vod/ablation_control/m3net_no_rcs_input.yaml` | [ep63](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.1/vod_m3net_no_rcs_seed0_ep63_weights.pth) | [ep64](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.1/vod_m3net_no_rcs_seed1_ep64_weights.pth) | [ep79](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.1/vod_m3net_no_rcs_seed2_ep79_weights.pth) | [ep58](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.1/vod_m3net_no_rcs_seed3_ep58_weights.pth) | 52.85 ± 0.46 (R11 mAP) |
+| Radar M3-Net (repro.), no sequence mixer, VoD | `vod/ablation_control/m3net_no_mixer.yaml` | [ep72](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.1/vod_m3net_no_mixer_seed0_ep72_weights.pth) | [ep73](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.1/vod_m3net_no_mixer_seed1_ep73_weights.pth) | [ep63](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.1/vod_m3net_no_mixer_seed2_ep63_weights.pth) | [ep67](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.1/vod_m3net_no_mixer_seed3_ep67_weights.pth) | 54.65 ± 0.77 (R11 mAP) |
+| Radar M3-Net (repro.), TJ4DRadSet | `tj4d/m3net_repro.yaml` | [ep57](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.1/tj4d_m3net_seed0_ep57_weights.pth) | [ep60](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.1/tj4d_m3net_seed1_ep60_weights.pth) | [ep72](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.1/tj4d_m3net_seed2_ep72_weights.pth) | [ep68](https://github.com/sheraz007/4D-MambaNet/releases/download/v1.1/tj4d_m3net_seed3_ep68_weights.pth) | 33.53 ± 0.41 (mAP_3D) |
+
+The models with a PTv3 stage (Radar M3-Net with and without RCS, VoD and TJ4DRadSet) use a random serialization order at inference, so that repeated evaluations differ. `results/released_code_check.csv` and `results/additional_checks.csv` list the values of one re-evaluation for each seed. The checkpoints of the other ablation models are available on request.
+
+## SHA256 (weights-only), release v1.0
 
 ```
 8a3ad1cbfda38f00060a6179af2de055446faf69e9224fcf1590c00c237aaae9  vod_4d_mambanet_seed0_ep78_weights.pth

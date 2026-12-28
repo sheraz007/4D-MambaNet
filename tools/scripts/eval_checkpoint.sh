@@ -16,4 +16,4 @@ CUDA_VISIBLE_DEVICES="${GPU}" ${PY} test.py \
   --workers 4 \
   --ckpt "${CKPT}" \
   --eval_tag "public_eval"
-echo "For R40 from result.pkl, run: python tools/analysis/compute_r40.py (see docs/REPRODUCE.md)"
+echo "For R40 from result.pkl, run: python tools/analysis/compute_r40.py <result.pkl> (see docs/REPRODUCE.md)"

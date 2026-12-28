@@ -1,0 +1,65 @@
+check,dataset,model,seed,epoch,batch_size,points_removed,r11_entire_mAP,r11_corr_mAP,r40_entire_mAP,r40_corr_mAP,mAP3D,paper_r11_entire_mAP,paper_r40_entire_mAP,random_order_at_inference
+final epoch,VoD,E4c_no_input_rcs_no_prior,0,80,8,,53.197856,70.999025,51.859573,73.39012,,53.197856,51.859573,no
+final epoch,VoD,E4c_no_input_rcs_no_prior,1,80,8,,50.807231,70.815227,51.076564,71.988566,,50.807231,51.076564,no
+final epoch,VoD,E4c_no_input_rcs_no_prior,2,80,8,,53.440238,71.191346,52.215706,73.635504,,53.440238,52.215706,no
+final epoch,VoD,E4c_no_input_rcs_no_prior,3,80,8,,53.328547,70.805647,51.986054,73.216229,,53.328547,51.986054,no
+final epoch,VoD,E6_xcout,0,80,8,,56.562939,74.316815,55.107555,75.796921,,56.562939,55.107555,no
+final epoch,VoD,E6_xcout,1,80,8,,51.679182,73.700983,52.440049,74.359075,,51.679182,52.440049,no
+final epoch,VoD,E6_xcout,2,80,8,,54.301669,73.535428,54.004155,74.909551,,54.301669,54.004155,no
+final epoch,VoD,E6_xcout,3,80,8,,55.593544,72.84539,53.558388,74.326522,,55.593544,53.558388,no
+final epoch,VoD,M3-Net,0,80,8,,53.250754,71.003263,52.048909,73.404692,,55.085285,52.594949,yes
+final epoch,VoD,M3-Net,1,80,8,,52.959114,70.735666,51.330859,71.656893,,52.930864,51.287174,yes
+final epoch,VoD,M3-Net,2,80,8,,50.69012,70.163223,51.042138,72.500859,,54.803052,52.225329,yes
+final epoch,VoD,M3-Net,3,80,8,,51.205973,70.95338,51.495686,73.477625,,51.25534,51.516099,yes
+final epoch,VoD,M3-Net_no_mixer,0,80,8,,53.141229,71.132645,52.047739,74.242819,,53.141229,52.047739,no
+final epoch,VoD,M3-Net_no_mixer,1,80,8,,51.684246,71.214927,51.881079,74.312152,,51.684246,51.881079,no
+final epoch,VoD,M3-Net_no_mixer,2,80,8,,51.310387,71.019755,51.659027,72.809868,,51.310387,51.659027,no
+final epoch,VoD,M3-Net_no_mixer,3,80,8,,51.37102,71.010565,51.573205,74.136248,,51.37102,51.573205,no
+final epoch,VoD,M3-Net_no_rcs,0,80,8,,48.487751,70.456779,48.747566,71.391447,,48.470946,48.669055,yes
+final epoch,VoD,M3-Net_no_rcs,1,80,8,,50.168222,70.471531,49.909189,72.908465,,50.146557,49.83564,yes
+final epoch,VoD,M3-Net_no_rcs,2,80,8,,52.566661,70.619064,50.762657,72.344421,,50.391013,50.142654,yes
+final epoch,VoD,M3-Net_no_rcs,3,80,8,,48.633979,70.626318,49.325725,72.964123,,48.623054,49.354787,yes
+final epoch,VoD,MambaNet-B,0,80,8,,56.161172,73.723463,54.09011,74.369928,,56.161172,54.09011,no
+final epoch,VoD,MambaNet-B,1,80,8,,54.269416,71.177891,53.411141,73.578951,,54.269416,53.411141,no
+final epoch,VoD,MambaNet-B,2,80,8,,56.154367,73.821607,53.991454,73.818838,,56.154367,53.991454,no
+final epoch,VoD,MambaNet-B,3,80,8,,53.835106,72.954122,53.016738,73.559917,,53.835106,53.016738,no
+one frame per sequence,TJ4DRadSet,MambaNet-B,0,71,1,,,,,,33.8351,,,no
+one frame per sequence,TJ4DRadSet,MambaNet-B,1,74,1,,,,,,33.706775,,,no
+one frame per sequence,TJ4DRadSet,MambaNet-B,2,76,1,,,,,,35.3383,,,no
+one frame per sequence,TJ4DRadSet,MambaNet-B,3,58,1,,,,,,34.0871,,,no
+one frame per sequence,VoD,E4c_no_input_rcs_no_prior,0,73,1,,55.161238,71.20033,52.639263,73.611255,,,,no
+one frame per sequence,VoD,E4c_no_input_rcs_no_prior,1,72,1,,54.586631,71.193067,51.758193,73.619737,,,,no
+one frame per sequence,VoD,E4c_no_input_rcs_no_prior,2,73,1,,55.307783,71.310328,52.846819,74.415965,,,,no
+one frame per sequence,VoD,E4c_no_input_rcs_no_prior,3,76,1,,53.451357,71.002225,52.071688,73.353394,,,,no
+one frame per sequence,VoD,E6_xcout,0,76,1,,56.719132,74.289211,55.270369,75.849778,,,,no
+one frame per sequence,VoD,E6_xcout,1,79,1,,55.947216,73.692679,53.750443,74.376298,,,,no
+one frame per sequence,VoD,E6_xcout,2,66,1,,56.3237,73.693719,55.405592,75.222383,,,,no
+one frame per sequence,VoD,E6_xcout,3,76,1,,55.69167,70.411479,53.582917,73.704038,,,,no
+one frame per sequence,VoD,MambaNet-B,0,78,1,,56.235252,73.671091,54.065667,74.310692,,,,no
+one frame per sequence,VoD,MambaNet-B,1,79,1,,56.221752,71.197145,54.036209,73.620135,,,,no
+one frame per sequence,VoD,MambaNet-B,2,80,1,,56.152004,73.771561,53.978906,74.505125,,,,no
+one frame per sequence,VoD,MambaNet-B,3,71,1,,55.829548,72.857281,53.635876,72.863166,,,,no
+point removal,VoD,M3-Net,0,78,1,0.0,55.219599,71.004107,52.750226,74.058438,,,,yes
+point removal,VoD,M3-Net,1,61,1,0.0,53.321921,71.611455,51.579483,73.001337,,,,yes
+point removal,VoD,M3-Net,2,73,1,0.0,52.660706,70.337234,51.764862,72.65038,,,,yes
+point removal,VoD,M3-Net,3,73,1,0.0,55.12922,71.094247,52.681196,73.602327,,,,yes
+point removal,VoD,MambaNet-B,0,78,1,0.0,56.235252,73.67104,54.065667,74.310678,,,,no
+point removal,VoD,MambaNet-B,1,79,1,0.0,56.221752,71.197145,54.036209,73.620135,,,,no
+point removal,VoD,MambaNet-B,2,80,1,0.0,56.152004,73.771561,53.978906,74.505125,,,,no
+point removal,VoD,MambaNet-B,3,71,1,0.0,55.829548,72.857281,53.635876,72.863166,,,,no
+point removal,VoD,M3-Net,0,78,1,0.25,50.576065,70.929639,49.819686,72.612437,,,,yes
+point removal,VoD,M3-Net,1,61,1,0.25,50.801132,69.850679,48.879826,71.783886,,,,yes
+point removal,VoD,M3-Net,2,73,1,0.25,50.290605,70.371195,49.513832,72.748699,,,,yes
+point removal,VoD,M3-Net,3,73,1,0.25,50.339966,70.87904,50.263705,72.660764,,,,yes
+point removal,VoD,MambaNet-B,0,78,1,0.25,51.504503,71.066289,51.491913,72.848913,,,,no
+point removal,VoD,MambaNet-B,1,79,1,0.25,51.501524,71.093169,51.241719,73.483136,,,,no
+point removal,VoD,MambaNet-B,2,80,1,0.25,51.363872,73.608999,51.591751,72.877331,,,,no
+point removal,VoD,MambaNet-B,3,71,1,0.25,51.200191,70.535347,51.336995,71.439666,,,,no
+point removal,VoD,M3-Net,0,78,1,0.5,47.458127,70.197239,45.42341,68.626297,,,,yes
+point removal,VoD,M3-Net,1,61,1,0.5,46.771121,69.500446,44.622597,68.937669,,,,yes
+point removal,VoD,M3-Net,2,73,1,0.5,47.269826,69.889069,44.634876,69.610855,,,,yes
+point removal,VoD,M3-Net,3,73,1,0.5,47.335594,70.089823,45.417504,69.134512,,,,yes
+point removal,VoD,MambaNet-B,0,78,1,0.5,49.410323,70.321042,47.038103,69.994175,,,,no
+point removal,VoD,MambaNet-B,1,79,1,0.5,49.849628,70.512594,48.052432,71.098683,,,,no
+point removal,VoD,MambaNet-B,2,80,1,0.5,49.756547,70.81204,46.786593,71.259769,,,,no
+point removal,VoD,MambaNet-B,3,71,1,0.5,49.925037,70.140541,47.458001,69.865263,,,,no

@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""R3-A mixer scaling: Mamba vs global attention vs M3-Net PTv3 at xc4 width.
+"""Latency and memory of one block (Table 13): Mamba, global attention and the M3-Net PTv3 stage.
 
-Does not train and does not edit model code. Refuses to start unless
-CUDA_VISIBLE_DEVICES is exactly 1 (GPU 0 is reserved for training).
+Does not train. Uses the GPU given by CUDA_VISIBLE_DEVICES (default 0), which should be idle.
 
 One stage module, batch 1, fp32, N in {1k, 2k, 4k, 8k, 16k, 32k, 64k}:
   mamba      MambaVoxelBlock d_model=128 mixer=mamba
@@ -18,17 +17,13 @@ Forward latency is the median of 100 synchronized runs after 20 warm-up runs.
 Peak memory is torch.cuda.max_memory_allocated over those timed runs.
 OOM is recorded and the sweep continues (each cell is its own process).
 
-  CUDA_VISIBLE_DEVICES=1 python tools/rev1/bench_mixer_r3a.py
+  CUDA_VISIBLE_DEVICES=0 python tools/analysis/bench_block_scaling.py
 """
 import os
 import sys
 
 os.environ['CUDA_DEVICE_ORDER'] = 'PCI_BUS_ID'
-if os.environ.get('CUDA_VISIBLE_DEVICES') != '1':
-    sys.stderr.write(
-        'Refusing to run: CUDA_VISIBLE_DEVICES must be 1. GPU 0 is training.\n'
-    )
-    sys.exit(2)
+os.environ.setdefault('CUDA_VISIBLE_DEVICES', '0')
 
 import csv
 import json
@@ -41,7 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-CSV_PATH = ROOT / 'docs' / 'rev1' / 'mixer_scaling_r3a.csv'
+CSV_PATH = ROOT / 'output' / 'analysis' / 'block_scaling.csv'
 D_MODEL = 128
 N_VOXELS = (1000, 2000, 4000, 8000, 16000, 32000, 64000)
 MIXERS = ('mamba', 'attention', 'ptv3')
@@ -68,36 +63,14 @@ FIELDS = [
 ]
 
 
-def _norm_uuid(value):
-    text = str(value).strip().lower().replace('-', '')
-    if text.startswith('gpu'):
-        text = text[3:]
-    return text
-
-
-def assert_physical_gpu1():
-    """Abort unless the only visible CUDA device is nvidia-smi GPU 1."""
+def visible_gpu():
+    """UUID of the visible GPU; stops if more than one GPU is visible."""
     import torch
     if torch.cuda.device_count() != 1:
-        raise SystemExit(
-            f'expected 1 visible GPU, found {torch.cuda.device_count()}'
-        )
-    want = subprocess.check_output(
-        ['nvidia-smi', '--id=1', '--query-gpu=uuid', '--format=csv,noheader'],
-        text=True,
-    ).strip()
-    got = torch.cuda.get_device_properties(0).uuid
-    if _norm_uuid(got) != _norm_uuid(want):
-        raise SystemExit(
-            f'visible GPU uuid {got} is not nvidia-smi GPU 1 ({want}). '
-            'Refusing to run.'
-        )
-    print(
-        f'visible device is nvidia-smi GPU 1 uuid={want} '
-        f'name={torch.cuda.get_device_name(0)}',
-        flush=True,
-    )
-    return want
+        raise SystemExit(f'expected 1 visible GPU, found {torch.cuda.device_count()}')
+    uuid = str(getattr(torch.cuda.get_device_properties(0), 'uuid', ''))
+    print(f'GPU {torch.cuda.get_device_name(0)} uuid={uuid}', flush=True)
+    return uuid
 
 
 def _env_info(gpu_uuid):
@@ -235,7 +208,7 @@ def bench_forward(block, sample, device, warmup, iters):
 def run_cell(mixer, n, warmup, iters):
     import torch
     torch.backends.cudnn.benchmark = False
-    gpu_uuid = assert_physical_gpu1()
+    gpu_uuid = visible_gpu()
     device = torch.device('cuda:0')
     torch.cuda.set_device(device)
     env = _env_info(gpu_uuid)
@@ -312,14 +285,13 @@ def _blank_row(mixer, n, status, note):
         'status': status,
         'spatial_shape': 'x'.join(str(v) for v in SPATIAL_SHAPE),
         'notes': note,
-        'cuda_visible_devices': '1',
+        'cuda_visible_devices': os.environ['CUDA_VISIBLE_DEVICES'],
     })
     return row
 
 
 def _launch_cell(mixer, n):
     env = os.environ.copy()
-    env['CUDA_VISIBLE_DEVICES'] = '1'
     env['CUDA_DEVICE_ORDER'] = 'PCI_BUS_ID'
     cmd = [
         sys.executable, str(Path(__file__).resolve()),
@@ -396,7 +368,7 @@ def _print_markdown(rows):
         flush=True,
     )
     print(f"- GPU {env.get('gpu', '')}  uuid {env.get('gpu_uuid', '')}", flush=True)
-    print('- CUDA_VISIBLE_DEVICES=1 (nvidia-smi GPU 1)', flush=True)
+    print(f"- CUDA_VISIBLE_DEVICES={os.environ['CUDA_VISIBLE_DEVICES']}", flush=True)
     print(
         f'- median of {ITERS} synchronized forwards after {WARMUP} warm-up; '
         'peak is max_memory_allocated over the timed runs',

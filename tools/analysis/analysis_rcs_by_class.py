@@ -11,7 +11,7 @@ For every GT Car / Pedestrian / Cyclist box, collect RCS of radar points
 inside the box, the object's range, and the aspect angle (heading minus the
 radar line-of-sight angle). Also record per-object median and max RCS.
 
-Outputs (under docs/rev1/):
+Outputs (under output/analysis/):
   rcs_by_class_v2.csv
   figs/rcs_by_class_violin.{pdf,png}          current scan, point RCS
   figs/rcs_vs_range.{pdf,png}
@@ -20,7 +20,7 @@ Outputs (under docs/rev1/):
   figs/*_5scan.{pdf,png}                      secondary 5-scan copies
 
 Run from myopenpcdet/:
-  CUDA_VISIBLE_DEVICES= nice -n 10 python tools/rev1/analysis_rcs_by_class.py
+  CUDA_VISIBLE_DEVICES= nice -n 10 python tools/analysis/analysis_rcs_by_class.py
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ from pcdet.datasets.kitti.vod_dataset import VODDataset
 from pcdet.utils import box_utils, common_utils
 
 
-CFG_REL = 'tools/cfgs/vod_models/last_model/uni_ptv3_mamba_only.yaml'
+CFG_REL = 'tools/cfgs/vod/4d_mambanet.yaml'
 CLASS_NAMES = ('Car', 'Pedestrian', 'Cyclist')
 CLASS_COLORS = {
     'Car': '#1f77b4',
@@ -60,7 +60,7 @@ CLASS_COLORS = {
     'Cyclist': '#2ca02c',
 }
 
-OUT_DIR = ROOT / 'docs' / 'rev1'
+OUT_DIR = ROOT / 'output' / 'analysis'
 FIG_DIR = OUT_DIR / 'figs'
 CSV_PATH = OUT_DIR / 'rcs_by_class_v2.csv'
 PAIRS = (('Car', 'Pedestrian'), ('Car', 'Cyclist'), ('Pedestrian', 'Cyclist'))
@@ -129,7 +129,7 @@ def object_range_and_aspect(box7: np.ndarray) -> tuple[float, float]:
 
 
 def load_train_dataset(cfg_path: Path) -> VODDataset:
-    os.chdir(ROOT)
+    os.chdir(ROOT / 'tools')  # the configs use paths relative to tools/
     apply_yaml_ext()
     cfg = EasyDict()
     cfg.ROOT_DIR = ROOT
