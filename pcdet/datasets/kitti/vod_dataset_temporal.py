@@ -195,6 +195,10 @@ class vodDataset_Temporal(VODDataset):
         }
         return pose
 
+    def get_radar(self, idx):
+        # the "velodyne" folder of radar_5frames holds the radar points
+        return self.get_lidar(idx)
+
     def get_calib(self, idx):
         # /data/vod/training/calib/xxxxxx.txt
         calib_file = self.root_split_path / 'calib' / ('%s.txt' % idx)
@@ -1054,11 +1058,13 @@ if __name__ == '__main__':
         from pathlib import Path
         from easydict import EasyDict
 
+        from pcdet.config import apply_env_data_overrides, resolve_data_paths
+
         dataset_cfg = EasyDict(yaml.safe_load(open(sys.argv[2])))
-        ROOT_DIR = (Path(__file__).resolve().parent / '../../../').resolve()
+        resolve_data_paths(apply_env_data_overrides(EasyDict(DATA_CONFIG=dataset_cfg)))
         create_vod_infos(
             dataset_cfg=dataset_cfg,
             class_names=['Car', 'Pedestrian', 'Cyclist'],
-            data_path=ROOT_DIR / 'data' / 'view_of_delft_PUBLIC' / 'radar_5frames',
-            save_path=ROOT_DIR / 'data'/ 'info',
+            data_path=Path(dataset_cfg.DATA_PATH),
+            save_path=Path(dataset_cfg.DATA_PATH),
         )

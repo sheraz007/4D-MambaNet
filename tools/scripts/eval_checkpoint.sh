@@ -7,6 +7,7 @@ CFG=${1:?cfg}
 CKPT=${2:?checkpoint}
 GPU=${3:-0}
 BS=${4:-8}
+[[ -f "${CKPT}" ]] && CKPT="$(realpath "${CKPT}")"   # keep the path valid after the cd below
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT/tools"
 PY="${PYTHON:-python}"

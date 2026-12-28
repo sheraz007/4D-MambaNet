@@ -42,6 +42,20 @@ def apply_env_data_overrides(config):
     return config
 
 
+def resolve_data_paths(config):
+    """Relative dataset paths that do not exist in the working directory are taken from the repository root."""
+    data_cfg = config.get('DATA_CONFIG', None)
+    if data_cfg is None:
+        return config
+    root_dir = (Path(__file__).resolve().parent / '../').resolve()
+    for key in ('DATA_PATH', 'lidar_path', 'clip_path'):
+        val = data_cfg.get(key, None)
+        if val and not Path(str(val)).is_absolute() and not Path(str(val)).exists():
+            slash = '/' if str(val).endswith('/') else ''
+            data_cfg[key] = str(root_dir / str(val)) + slash
+    return config
+
+
 def log_config_to_file(cfg, pre='cfg', logger=None):
     for key, val in cfg.items():
         if isinstance(cfg[key], EasyDict):
@@ -156,6 +170,7 @@ def cfg_from_yaml_file(cfg_file, config):
         merge_new_config(config=config, new_config=EasyDict(new_config), cur_cfg_file=cfg_file)
 
     apply_env_data_overrides(config)
+    resolve_data_paths(config)
     return config
 
 
